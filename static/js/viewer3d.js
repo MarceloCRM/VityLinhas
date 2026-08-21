@@ -17,6 +17,67 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const FUNDO = 0xf1e9fb;
 const COR_DESTAQUE = new THREE.Color(0x9b6fd1);
 
+/**
+ * Trama de crochê desenhada em canvas, usada como relevo (bump) em todas as
+ * partes. Os "V" são o ponto baixo visto de frente, em linhas alternadas.
+ *
+ * As UVs vêm do gerador em "tamanho de ponto", então a mesma textura dá a
+ * densidade certa em qualquer peça, sem precisar ajustar repeat por mesh.
+ */
+function criarTexturaCroche() {
+  const lado = 256;
+  const pontos = 4; // 4×4 pontos por ladrilho — combina com o gerador de .glb
+  const passo = lado / pontos;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = lado;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#6b6b6b'; // altura média: o "vão" entre os pontos
+  ctx.fillRect(0, 0, lado, lado);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  for (let linha = 0; linha < pontos; linha++) {
+    const y = linha * passo;
+    const deslocamento = linha % 2 ? passo / 2 : 0;
+
+    for (let coluna = -1; coluna <= pontos; coluna++) {
+      const x = coluna * passo + deslocamento;
+
+      // Sombra do ponto de baixo, para dar profundidade à trama.
+      ctx.strokeStyle = 'rgba(30, 30, 30, 0.55)';
+      ctx.lineWidth = passo * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(x + passo * 0.14, y + passo * 0.24);
+      ctx.lineTo(x + passo * 0.5, y + passo * 0.9);
+      ctx.lineTo(x + passo * 0.86, y + passo * 0.24);
+      ctx.stroke();
+
+      // O fio em si, mais alto no topo da laçada.
+      const relevo = ctx.createLinearGradient(x, y, x, y + passo);
+      relevo.addColorStop(0, '#f6f6f6');
+      relevo.addColorStop(0.7, '#c8c8c8');
+      relevo.addColorStop(1, '#8f8f8f');
+      ctx.strokeStyle = relevo;
+      ctx.lineWidth = passo * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(x + passo * 0.14, y + passo * 0.18);
+      ctx.lineTo(x + passo * 0.5, y + passo * 0.82);
+      ctx.lineTo(x + passo * 0.86, y + passo * 0.18);
+      ctx.stroke();
+    }
+  }
+
+  const textura = new THREE.CanvasTexture(canvas);
+  textura.wrapS = textura.wrapT = THREE.RepeatWrapping;
+  textura.anisotropy = 8;
+  textura.colorSpace = THREE.NoColorSpace; // mapa de relevo, não de cor
+  return textura;
+}
+
+const TEXTURA_CROCHE = criarTexturaCroche();
+
 const container = document.querySelector('[data-viewer]');
 if (container) iniciar(container);
 
@@ -120,7 +181,7 @@ function iniciar(container) {
         no.receiveShadow = true;
         // Material próprio por mesh — permite trocar a cor de uma parte só.
         no.material = no.material.clone();
-        no.material.side = THREE.FrontSide;
+        aplicarAcabamentoCroche(no.material);
         registrarParte(no);
       });
 
@@ -143,6 +204,27 @@ function iniciar(container) {
       mostrarFallback(elementoCarregando, elementoFallback, false);
     }
   );
+
+  /**
+   * Deixa o material com cara de fio: opaco, fosco e com a trama em relevo.
+   * As peças precisam parecer sólidas — nada de transparência.
+   */
+  function aplicarAcabamentoCroche(material) {
+    material.side = THREE.FrontSide;
+    material.transparent = false;
+    material.opacity = 1;
+    material.depthWrite = true;
+    material.depthTest = true;
+    material.alphaTest = 0;
+    material.flatShading = false;
+
+    if ('roughness' in material) material.roughness = 0.95;
+    if ('metalness' in material) material.metalness = 0.0;
+
+    material.bumpMap = TEXTURA_CROCHE;
+    material.bumpScale = 0.6;
+    material.needsUpdate = true;
+  }
 
   function registrarParte(mesh) {
     const chaves = new Set();
@@ -206,17 +288,24 @@ function iniciar(container) {
   const api = {
     pronto: true,
 
-    /** Troca a cor de uma parte em tempo real. */
-    aplicarCor(meshId, hex, rugosidade = 0.85) {
+    /** Troca a cor de uma parte em tempo real, mantendo o acabamento de fio. */
+    aplicarCor(meshId, hex, rugosidade = 0.9) {
       const cor = new THREE.Color(hex);
       meshesDaParte(meshId).forEach((mesh) => {
-        if (!mesh.material.color) return;
-        mesh.material.color.copy(cor);
-        if ('roughness' in mesh.material) mesh.material.roughness = rugosidade;
-        if ('metalness' in mesh.material) {
-          mesh.material.metalness = rugosidade < 0.35 ? 0.6 : 0.0;
+        const material = mesh.material;
+        if (!material.color) return;
+
+        material.color.copy(cor);
+        if ('roughness' in material) material.roughness = rugosidade;
+        if ('metalness' in material) {
+          material.metalness = rugosidade < 0.35 ? 0.55 : 0.0;
         }
-        mesh.material.needsUpdate = true;
+
+        // Fio pelúcia embaça a trama; fio metalizado a deixa mais marcada.
+        material.bumpScale =
+          rugosidade >= 0.98 ? 0.3 : rugosidade < 0.35 ? 0.75 : 0.6;
+
+        material.needsUpdate = true;
       });
     },
 

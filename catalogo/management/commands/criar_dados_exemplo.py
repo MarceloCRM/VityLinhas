@@ -264,39 +264,69 @@ class Command(BaseCommand):
                     ("M", "24 × 22 cm", "1.00", "35.00", 2),
                 ],
             },
-            # --- Peças sem 3D --------------------------------------------
             {
                 "nome": "Chaveiro Coraçãozinho",
                 "categoria": "Acessórios",
+                "modelo": "chaveiro-coracao",
+                "ilustracao": "plano",
                 "preco": "24.90",
                 "prazo": 3,
                 "pronta_entrega": True,
-                "ilustracao": "plano",
                 "curta": "Um mimo pequenininho para a bolsa ou a mochila.",
-                "descricao": "Coraçãozinho de crochê de 6 cm com argola prateada. Sai do ateliê pronto para presentear.",
+                "descricao": (
+                    "Coraçãozinho de crochê de 6 cm com argola metálica, feito em fio "
+                    "de algodão bem fechadinho.\n\n"
+                    "É rapidinho de fazer, então sai do ateliê em poucos dias — escolha "
+                    "a cor do coração e o acabamento da argola."
+                ),
+                "partes": [
+                    ("Coração", "coracao", pasteis + especiais, True, False, "A estrela do chaveiro"),
+                    ("Argola", "argola", metalicas + neutras, True, False, "Prata ou dourado"),
+                ],
             },
             {
                 "nome": "Porta-copos Florzinha (jogo com 4)",
                 "categoria": "Decoração",
+                "modelo": "porta-copos-flor",
+                "ilustracao": "plano",
                 "preco": "59.90",
                 "prazo": 5,
                 "pronta_entrega": True,
-                "ilustracao": "plano",
                 "curta": "Jogo com quatro florzinhas em tons pastel.",
-                "descricao": "Quatro porta-copos em formato de florzinha, feitos em fio de algodão. Laváveis à mão.",
+                "descricao": (
+                    "Quatro porta-copos em formato de florzinha, feitos em fio de "
+                    "algodão. Laváveis à mão e resistentes ao calor da xícara.\n\n"
+                    "Escolha a cor das pétalas e do miolo — as quatro unidades saem "
+                    "na mesma combinação."
+                ),
+                "partes": [
+                    ("Pétalas", "petalas", pasteis + neutras, True, False, "Seis pétalas"),
+                    ("Miolo", "miolo", pasteis + ["Amarelo Manteiga", "Terracota"], True, False, ""),
+                ],
             },
             {
                 "nome": "Manta Nuvem para Bebê",
                 "categoria": "Roupinhas",
+                "modelo": "manta-bebe",
+                "ilustracao": "plano",
                 "preco": "329.90",
                 "prazo": 25,
-                "ilustracao": "plano",
                 "curta": "Mantinha em fio pelúcia, macia como um abraço.",
                 "descricao": (
-                    "Manta de 80 × 100 cm em fio pelúcia antialérgico, super macia. "
-                    "Feita sob encomenda na cor que você escolher — chame no WhatsApp "
-                    "para combinar a cor."
+                    "Manta de 80 × 100 cm em fio pelúcia antialérgico, super macia — "
+                    "daquelas que o bebê não larga mais.\n\n"
+                    "Monte a sua escolhendo a cor do corpo da manta, do barrado e das "
+                    "franjinhas das pontas. Se preferir sem franja, é só desmarcar."
                 ),
+                "partes": [
+                    ("Manta", "manta", especiais + pasteis, True, False, "O corpo da mantinha"),
+                    ("Barrado", "barrado", pasteis + neutras, True, False, "A moldura"),
+                    ("Franja", "franja", neutras + pasteis, False, True, "Pode ficar sem"),
+                ],
+                "tamanhos": [
+                    ("Berço", "80 × 100 cm", "1.00", "0.00", 0),
+                    ("Solteiro", "1,40 × 1,90 m", "1.30", "290.00", 15),
+                ],
             },
         ]
 
@@ -329,11 +359,13 @@ class Command(BaseCommand):
             },
         )
 
-        # Modelo 3D gerado na hora
+        # Modelo 3D gerado na hora. Sempre refeito: o gerador evolui e o arquivo
+        # antigo ficaria defasado (é dado de demonstração, não upload da artesã).
         if modelo := definicao.get("modelo"):
-            if not produto.modelo_3d:
-                dados = MODELOS_DEMONSTRACAO[modelo]()
-                produto.modelo_3d.save(f"{modelo}.glb", ContentFile(dados), save=False)
+            if produto.modelo_3d:
+                produto.modelo_3d.delete(save=False)
+            dados = MODELOS_DEMONSTRACAO[modelo]()
+            produto.modelo_3d.save(f"{modelo}.glb", ContentFile(dados), save=False)
 
         # Ilustrações de vitrine
         if not produto.imagem_principal:

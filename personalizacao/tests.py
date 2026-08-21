@@ -7,7 +7,16 @@ from django.urls import reverse
 
 from catalogo.models import Categoria, Produto
 
-from .glb import coelho_amigurumi
+from .glb import (
+    MODELOS_DEMONSTRACAO,
+    _corrigir_orientacao,
+    caixa,
+    cilindro,
+    coelho_amigurumi,
+    cone,
+    esfera,
+    toro,
+)
 from .models import Cor, ParteCorDisponivel, ParteProduto, PersonalizacaoSalva, VariacaoTamanho
 from .services import (
     calcular_personalizacao,
@@ -314,3 +323,93 @@ class GeradorGlbTests(TestCase):
         dados = coelho_amigurumi()
         for nome in ("corpo", "cabeca", "orelhas", "focinho", "patas", "laco"):
             self.assertIn(nome.encode(), dados)
+
+    def test_todas_as_pecas_de_demonstracao_geram_glb(self):
+        """Nenhuma peça do catálogo pode ficar sem modelo 3D."""
+        for nome, gerador in MODELOS_DEMONSTRACAO.items():
+            with self.subTest(peca=nome):
+                dados = gerador()
+                self.assertEqual(dados[:4], b"glTF")
+                self.assertIn(b"TEXCOORD_0", dados)
+                self.assertIn(b'"alphaMode":"OPAQUE"', dados)
+
+    def test_glb_declara_material_opaco(self):
+        """Peça de crochê é sólida — nada de material transparente."""
+        dados = coelho_amigurumi()
+        self.assertIn(b'"alphaMode":"OPAQUE"', dados)
+        self.assertNotIn(b"BLEND", dados)
+        self.assertNotIn(b"KHR_materials_transmission", dados)
+
+
+class OrientacaoDosTriangulosTests(TestCase):
+    """
+    Todo triângulo precisa apontar para fora da peça.
+
+    Com o winding invertido o backface culling descarta a face voltada para a
+    câmera e a peça aparece "transparente" — dá para ver o interior dela.
+    """
+
+    PRIMITIVAS = {
+        "esfera": lambda: esfera((0, 0, 0), (1, 1.2, 0.8), segmentos=12, aneis=8),
+        "caixa": lambda: caixa((0, 0, 0), (1, 2, 3)),
+        "toro": lambda: toro((0, 0, 0), 1.0, 0.25, segmentos=12, aneis=10),
+        "toro_deitado": lambda: toro((0, 0, 0), 1.0, 0.2, segmentos=12, aneis=10, plano="xz"),
+        "cilindro": lambda: cilindro((0, 0, 0), 0.8, 1.5, segmentos=12),
+        "cilindro_sem_tampa": lambda: cilindro((0, 0, 0), 0.8, 1.5, segmentos=12, tampas=False),
+        "cone": lambda: cone((0, 0, 0), 0.7, 1.1, segmentos=12),
+        "cone_invertido": lambda: cone((0, 0, 0), 0.7, 1.1, segmentos=12, invertido=True),
+    }
+
+    @staticmethod
+    def _triangulos_invertidos(posicoes, normais, indices) -> int:
+        invertidos = 0
+        for t in range(0, len(indices), 3):
+            i0, i1, i2 = indices[t], indices[t + 1], indices[t + 2]
+            p0, p1, p2 = posicoes[i0], posicoes[i1], posicoes[i2]
+            a1 = [p1[k] - p0[k] for k in range(3)]
+            a2 = [p2[k] - p0[k] for k in range(3)]
+            geometrica = (
+                a1[1] * a2[2] - a1[2] * a2[1],
+                a1[2] * a2[0] - a1[0] * a2[2],
+                a1[0] * a2[1] - a1[1] * a2[0],
+            )
+            media = [
+                (normais[i0][k] + normais[i1][k] + normais[i2][k]) / 3 for k in range(3)
+            ]
+            if sum(geometrica[k] * media[k] for k in range(3)) < 0:
+                invertidos += 1
+        return invertidos
+
+    def test_correcao_deixa_todas_as_faces_para_fora(self):
+        for nome, gerar in self.PRIMITIVAS.items():
+            with self.subTest(primitiva=nome):
+                posicoes, normais, uvs, indices = gerar()
+                corrigidos = _corrigir_orientacao(posicoes, normais, indices)
+                self.assertEqual(
+                    self._triangulos_invertidos(posicoes, normais, corrigidos),
+                    0,
+                    f"{nome} ainda tem faces viradas para dentro",
+                )
+
+    def test_correcao_preserva_a_quantidade_de_triangulos(self):
+        posicoes, normais, uvs, indices = esfera(segmentos=8, aneis=6)
+        corrigidos = _corrigir_orientacao(posicoes, normais, indices)
+        self.assertEqual(len(corrigidos), len(indices))
+        self.assertEqual(sorted(corrigidos), sorted(indices))
+
+    def test_todas_as_primitivas_tem_uv_por_vertice(self):
+        """Sem UV não há como aplicar a trama de crochê no visualizador."""
+        for nome, gerar in self.PRIMITIVAS.items():
+            with self.subTest(primitiva=nome):
+                posicoes, normais, uvs, indices = gerar()
+                self.assertEqual(len(uvs), len(posicoes))
+                self.assertEqual(len(normais), len(posicoes))
+                self.assertTrue(all(len(uv) == 2 for uv in uvs))
+
+    def test_uv_fecha_a_volta_em_numero_inteiro_de_ladrilhos(self):
+        """É o que evita emenda visível na trama ao dar a volta na peça."""
+        posicoes, normais, uvs, indices = esfera((0, 0, 0), (1, 1, 1), segmentos=16, aneis=8)
+        primeiro_u = uvs[0][0]
+        ultimo_u = uvs[16][0]  # mesma volta, ponto onde ela fecha
+        self.assertEqual(primeiro_u, 0.0)
+        self.assertEqual(ultimo_u, round(ultimo_u))
