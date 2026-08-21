@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block titulo %}Sobre o ateliê — {{ loja.nome }}{% endblock %}
+
+{% block conteudo %}
+<div class="mx-auto max-w-4xl px-4 py-12">
+  <div class="text-center">
+    <p class="animate-flutuar text-6xl">🧶</p>
+    <h1 class="mt-5 font-titulo text-4xl font-extrabold">Sobre o nosso ateliê</h1>
+    <p class="mt-3 text-lg text-texto-suave">Um cantinho onde cada ponto é feito pensando em você.</p>
+  </div>
+
+  <div class="prose-croche mt-10 rounded-fofo-lg border border-lavanda bg-white p-8 shadow-fofo">
+    <p>
+      O <b>{{ loja.nome }}</b> nasceu de um novelo, uma agulha e muita vontade de fazer
+      coisinhas bonitas. Cada peça sai daqui feita à mão, uma de cada vez — nada de
+      produção em série.
+    </p>
+
+    <h2>Feito sob encomenda, do seu jeitinho</h2>
+    <p>
+      A gente acredita que presente bom é presente com cara de quem recebe. Por isso
+      criamos o nosso visualizador 3D: você escolhe a cor de cada parte da peça —
+      o corpo, as orelhinhas, o laço — e vê o resultado girando na tela antes da
+      primeira agulhada.
+    </p>
+
+    <h2>Como trabalhamos</h2>
+    <ul>
+      <li>Você monta a peça e faz o pedido.</li>
+      <li>Separamos os fios exatamente nas cores que você escolheu.</li>
+      <li>A peça é feita à mão, ponto por ponto (por isso o prazo de produção).</li>
+      <li>Passamos pelo acabamento com carinho e enviamos com rastreio.</li>
+      <li>Você acompanha cada etapa por aqui e por e-mail.</li>
+    </ul>
+
+    <h2>Nossos fios</h2>
+    <p>
+      Trabalhamos com fios de algodão de boa qualidade, fios pelúcia (aqueles bem
+      macios, perfeitos para amigurumis de bebê) e alguns fios especiais com brilho
+      ou metalizados. Todos são testados antes de entrar no catálogo.
+    </p>
+
+    <h2>Peças para crianças</h2>
+    <p>
+      Nos amigurumis infantis usamos olhos bordados (sem peças pequenas que possam
+      soltar) e enchimento antialérgico. É só avisar na hora do pedido que a peça é
+      para um bebê 💜
+    </p>
+
+    <h2>Fale com a gente</h2>
+    <p>
+      Tem uma ideia diferente? Uma encomenda especial? Escreva pra gente —
+      adoramos desafios!
+      <a href="{% url 'catalogo:contato' %}">Página de contato</a> ou
+      <a href="https://wa.me/{{ loja.whatsapp }}">WhatsApp</a>.
+    </p>
+  </div>
+
+  <div class="mt-8 grid gap-4 sm:grid-cols-3">
+    {% for item in "123" %}
+      <div class="rounded-fofo-lg bg-card p-6 text-center">
+        <p class="text-3xl">{% if forloop.counter == 1 %}✋{% elif forloop.counter == 2 %}🎨{% else %}📦{% endif %}</p>
+        <p class="mt-2 font-titulo font-bold">
+          {% if forloop.counter == 1 %}100% artesanal{% elif forloop.counter == 2 %}Cores à sua escolha{% else %}Envio com rastreio{% endif %}
+        </p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

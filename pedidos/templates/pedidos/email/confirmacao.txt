@@ -1,0 +1,28 @@
+Oi, {{ pedido.usuario.primeiro_nome }}! 💜
+
+Recebemos o seu pedido #{{ pedido.numero }} e já vamos separar os fios.
+
+PEÇAS
+{% for item in pedido.itens.all %}- {{ item.quantidade }}x {{ item.produto_nome }}
+  {{ item.resumo }}
+  {{ item.preco_unitario }} cada
+{% endfor %}
+RESUMO
+Produtos: R$ {{ pedido.valor_produtos }}
+Frete: R$ {{ pedido.frete }}{% if pedido.desconto %}
+Desconto: - R$ {{ pedido.desconto }}{% endif %}
+Total: R$ {{ pedido.valor_total }}
+Pagamento: {{ pedido.get_forma_pagamento_display }}
+
+ENTREGA
+{{ pedido.destinatario }}
+{{ pedido.endereco_texto }}
+Previsão: {{ pedido.previsao_entrega|date:"d/m/Y" }}
+({{ pedido.prazo_producao_dias }} dias de produção + envio)
+
+Vamos te avisar a cada mudança de status: recebido, em produção,
+em acabamento, enviado e entregue.
+
+Com carinho,
+{{ loja.nome }} — {{ loja.slogan }}
+{{ loja.email }}

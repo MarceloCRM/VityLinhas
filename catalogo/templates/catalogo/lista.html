@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load formatos %}
+
+{% block titulo %}
+  {% if categoria_atual %}{{ categoria_atual.nome }}{% elif filtros.q %}“{{ filtros.q }}”{% else %}Todas as peças{% endif %} — {{ loja.nome }}
+{% endblock %}
+
+{% block conteudo %}
+<div class="mx-auto max-w-7xl px-4 py-8">
+
+  <nav class="text-xs text-texto-suave" aria-label="Você está aqui">
+    <a href="{% url 'catalogo:home' %}" class="hover:text-lilas-escuro">Início</a>
+    <span class="mx-1">›</span>
+    <a href="{% url 'catalogo:lista' %}" class="hover:text-lilas-escuro">Loja</a>
+    {% if categoria_atual %}<span class="mx-1">›</span><span>{{ categoria_atual.nome }}</span>{% endif %}
+  </nav>
+
+  <header class="mt-3">
+    <h1 class="font-titulo text-3xl font-extrabold sm:text-4xl">
+      {% if categoria_atual %}{{ categoria_atual.emoji }} {{ categoria_atual.nome }}
+      {% elif filtros.q %}Resultados para “{{ filtros.q }}”
+      {% else %}Todas as pecinhas{% endif %}
+    </h1>
+    <p class="mt-2 text-texto-suave">
+      {{ paginator.count }} peça{{ paginator.count|pluralize }} encontrada{{ paginator.count|pluralize }}
+      {% if categoria_atual.descricao %} · {{ categoria_atual.descricao }}{% endif %}
+    </p>
+  </header>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
+
+    <!-- Filtros -->
+    <aside>
+      <button type="button" data-filtros-botao
+              class="mb-3 w-full rounded-full bg-lilas px-4 py-2.5 font-bold text-white shadow-fofo-suave lg:hidden">
+        Filtrar peças 🎀
+      </button>
+
+      <form method="get" data-filtros-painel
+            class="hidden space-y-6 rounded-fofo-lg border border-lavanda bg-white p-5 shadow-fofo-suave lg:block">
+        {% if filtros.q %}<input type="hidden" name="q" value="{{ filtros.q }}">{% endif %}
+
+        <div>
+          <h2 class="font-titulo text-lg font-bold">Categoria</h2>
+          <div class="mt-3 space-y-2">
+            {% for categoria in categorias %}
+              <label class="flex cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" name="categoria" value="{{ categoria.slug }}"
+                       class="h-4 w-4 rounded border-lavanda text-lilas-escuro focus:ring-lilas/40"
+                       {% if categoria.slug in filtros.categoria or categoria_atual.slug == categoria.slug %}checked{% endif %}>
+                <span>{{ categoria.emoji }} {{ categoria.nome }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-titulo text-lg font-bold">Faixa de preço</h2>
+          <div class="mt-3 flex items-center gap-2">
+            <input type="number" name="preco_min" min="0" step="10" placeholder="mín."
+                   value="{{ filtros.preco_min|default:'' }}"
+                   class="w-full rounded-2xl border border-lavanda px-3 py-2 text-sm focus:border-lilas focus:outline-none">
+            <span class="text-texto-suave">—</span>
+            <input type="number" name="preco_max" min="0" step="10" placeholder="máx."
+                   value="{{ filtros.preco_max|default:'' }}"
+                   class="w-full rounded-2xl border border-lavanda px-3 py-2 text-sm focus:border-lilas focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-titulo text-lg font-bold">Disponibilidade</h2>
+          <div class="mt-3 space-y-2 text-sm">
+            <label class="flex cursor-pointer items-center gap-2">
+              <input type="radio" name="disponibilidade" value="" class="text-lilas-escuro focus:ring-lilas/40"
+                     {% if not filtros.disponibilidade %}checked{% endif %}> <span>Tanto faz</span>
+            </label>
+            <label class="flex cursor-pointer items-center gap-2">
+              <input type="radio" name="disponibilidade" value="pronta_entrega" class="text-lilas-escuro focus:ring-lilas/40"
+                     {% if filtros.disponibilidade == 'pronta_entrega' %}checked{% endif %}> <span>🚚 Pronta entrega</span>
+            </label>
+            <label class="flex cursor-pointer items-center gap-2">
+              <input type="radio" name="disponibilidade" value="personalizavel" class="text-lilas-escuro focus:ring-lilas/40"
+                     {% if filtros.disponibilidade == 'personalizavel' %}checked{% endif %}> <span>🎨 Personalizável em 3D</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-titulo text-lg font-bold">Tamanho</h2>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {% for tamanho in tamanhos_disponiveis %}
+              <label class="cursor-pointer">
+                <input type="radio" name="tamanho" value="{{ tamanho }}" class="peer sr-only"
+                       {% if filtros.tamanho == tamanho %}checked{% endif %}>
+                <span class="block rounded-full border border-lavanda px-4 py-1.5 text-sm transition peer-checked:border-lilas-escuro peer-checked:bg-lilas peer-checked:text-white">{{ tamanho }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-titulo text-lg font-bold">Cor do fio</h2>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {% for cor in cores|slice:":18" %}
+              <label class="cursor-pointer" title="{{ cor.nome }}">
+                <input type="radio" name="cor" value="{{ cor.slug }}" class="peer sr-only"
+                       {% if filtros.cor == cor.slug %}checked{% endif %}>
+                <span class="block h-8 w-8 rounded-full border-2 border-white shadow-fofo-suave ring-lilas-escuro transition peer-checked:ring-2 hover:scale-110"
+                      style="background: {{ cor.hex }}"></span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-titulo text-lg font-bold">Fica pronto em até</h2>
+          <select name="prazo_max" class="mt-3 w-full rounded-2xl border border-lavanda px-3 py-2 text-sm focus:border-lilas focus:outline-none">
+            <option value="">qualquer prazo</option>
+            <option value="7" {% if filtros.prazo_max == '7' %}selected{% endif %}>7 dias</option>
+            <option value="15" {% if filtros.prazo_max == '15' %}selected{% endif %}>15 dias</option>
+            <option value="30" {% if filtros.prazo_max == '30' %}selected{% endif %}>30 dias</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2">
+          <button class="flex-1 rounded-full bg-lilas-escuro px-4 py-2.5 font-bold text-white shadow-fofo-suave transition hover:brightness-110">Aplicar</button>
+          {% if tem_filtros %}
+            <a href="{% url 'catalogo:lista' %}" class="rounded-full border border-lavanda px-4 py-2.5 text-sm transition hover:bg-card">Limpar</a>
+          {% endif %}
+        </div>
+      </form>
+    </aside>
+
+    <!-- Resultados -->
+    <div>
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-fofo border border-lavanda bg-white px-4 py-3 shadow-fofo-suave">
+        <p class="text-sm text-texto-suave">Página {{ page_obj.number }} de {{ paginator.num_pages|default:1 }}</p>
+        <form method="get" class="flex items-center gap-2">
+          {% for chave, valor in filtros.items %}
+            {% if chave != 'ordem' and chave != 'page' %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endif %}
+          {% endfor %}
+          <label for="ordem" class="text-sm text-texto-suave">Ordenar:</label>
+          <select id="ordem" name="ordem" onchange="this.form.submit()"
+                  class="rounded-full border border-lavanda px-4 py-2 text-sm focus:border-lilas focus:outline-none">
+            {% for valor, rotulo in ordenacoes %}
+              <option value="{{ valor }}" {% if filtros.ordem == valor %}selected{% endif %}>{{ rotulo }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+
+      {% if produtos %}
+        <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {% for produto in produtos %}{% include "partials/_card_produto.html" %}{% endfor %}
+        </div>
+        {% include "partials/_paginacao.html" %}
+      {% else %}
+        <div class="rounded-fofo-lg border border-dashed border-lavanda bg-white p-14 text-center">
+          <p class="text-6xl">🧺</p>
+          <h2 class="mt-4 font-titulo text-xl font-bold">Nenhuma peça por aqui ainda</h2>
+          <p class="mt-2 text-texto-suave">Tente afrouxar os filtros — ou dê uma olhadinha em tudo que temos.</p>
+          <a href="{% url 'catalogo:lista' %}" class="mt-6 inline-block rounded-full bg-lilas px-6 py-3 font-bold text-white shadow-fofo-suave transition hover:bg-lilas-escuro">Ver todas as peças</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

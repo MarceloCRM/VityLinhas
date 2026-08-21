@@ -1,0 +1,58 @@
+﻿<footer class="mt-20 border-t border-lavanda bg-card/70">
+  <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
+
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="grid h-11 w-11 place-items-center rounded-full bg-lilas text-2xl shadow-fofo-suave">🧶</span>
+        <span class="font-titulo text-xl font-extrabold text-lilas-escuro">{{ loja.nome }}</span>
+      </div>
+      <p class="mt-4 text-sm leading-relaxed text-texto-suave">
+        Cada peça nasce aqui, ponto por ponto, com as cores que você escolher.
+        Feito à mão, com muito carinho 💜
+      </p>
+      <div class="mt-4 flex gap-2">
+        <a href="https://instagram.com/{{ loja.instagram }}" target="_blank" rel="noopener"
+           class="rounded-full bg-white px-3 py-2 text-sm shadow-fofo-suave transition hover:bg-lavanda">📸 Instagram</a>
+        <a href="https://wa.me/{{ loja.whatsapp }}" target="_blank" rel="noopener"
+           class="rounded-full bg-white px-3 py-2 text-sm shadow-fofo-suave transition hover:bg-lavanda">💬 WhatsApp</a>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="font-titulo text-lg font-bold">Navegar</h3>
+      <ul class="mt-3 space-y-2 text-sm text-texto-suave">
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'catalogo:lista' %}">Todas as peças</a></li>
+        {% for categoria in categorias_menu|slice:":4" %}
+          <li><a class="transition hover:text-lilas-escuro" href="{{ categoria.get_absolute_url }}">{{ categoria.nome }}</a></li>
+        {% endfor %}
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'catalogo:sobre' %}">Sobre o ateliê</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="font-titulo text-lg font-bold">Sua conta</h3>
+      <ul class="mt-3 space-y-2 text-sm text-texto-suave">
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'contas:painel' %}">Minha conta</a></li>
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'pedidos:meus_pedidos' %}">Acompanhar pedido</a></li>
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'personalizacao:minhas' %}">Minhas personalizações</a></li>
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'catalogo:contato' %}">Ajuda e contato</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="font-titulo text-lg font-bold">Informações</h3>
+      <ul class="mt-3 space-y-2 text-sm text-texto-suave">
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'catalogo:legal' 'trocas' %}">Trocas e devoluções</a></li>
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'catalogo:legal' 'privacidade' %}">Política de privacidade</a></li>
+        <li><a class="transition hover:text-lilas-escuro" href="{% url 'catalogo:legal' 'termos' %}">Termos de uso</a></li>
+      </ul>
+      <p class="mt-4 rounded-fofo bg-white p-3 text-xs text-texto-suave shadow-fofo-suave">
+        🚚 Frete grátis em compras acima de R$ {{ loja.frete_gratis_acima_de }}
+      </p>
+    </div>
+  </div>
+
+  <div class="border-t border-lavanda py-5 text-center text-xs text-texto-suave">
+    © {% now "Y" %} {{ loja.nome }} · Feito à mão com fio, agulha e carinho.
+  </div>
+</footer>

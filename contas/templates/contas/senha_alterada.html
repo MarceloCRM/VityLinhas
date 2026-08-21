@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block titulo %}Senha alterada — {{ loja.nome }}{% endblock %}
+
+{% block conteudo %}
+<div class="mx-auto max-w-md px-4 py-16 text-center">
+  <p class="text-6xl">🔐</p>
+  <h1 class="mt-4 font-titulo text-3xl font-extrabold">Senha alterada!</h1>
+  <p class="mt-2 text-texto-suave">Tudo certo, sua conta está protegidinha 💜</p>
+  <a href="{% url 'contas:painel' %}" class="mt-7 inline-block rounded-full bg-lilas-escuro px-7 py-3 font-bold text-white shadow-fofo transition hover:brightness-110">Voltar para minha conta</a>
+</div>
+{% endblock %}

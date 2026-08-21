@@ -1,0 +1,18 @@
+{% if messages %}
+  <div class="mx-auto mt-4 max-w-7xl space-y-2 px-4">
+    {% for mensagem in messages %}
+      <div class="animate-subir flex items-start gap-3 rounded-fofo border px-4 py-3 text-sm shadow-fofo-suave
+        {% if mensagem.tags == 'success' %}border-sucesso bg-sucesso/40
+        {% elif mensagem.tags == 'error' %}border-alerta bg-alerta/40
+        {% elif mensagem.tags == 'warning' %}border-rosa bg-rosa/30
+        {% else %}border-lavanda bg-card{% endif %}"
+        role="status">
+        <span>
+          {% if mensagem.tags == 'success' %}✅{% elif mensagem.tags == 'error' %}💔{% elif mensagem.tags == 'warning' %}⚠️{% else %}💜{% endif %}
+        </span>
+        <p class="flex-1">{{ mensagem }}</p>
+        <button type="button" class="text-texto-suave transition hover:text-texto" onclick="this.parentElement.remove()" aria-label="Fechar">✕</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,93 @@
+﻿{% load static %}
+<header class="sticky top-0 z-40 border-b border-lavanda/70 bg-creme/90 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5">
+
+    <a href="{% url 'catalogo:home' %}" class="flex shrink-0 items-center gap-2">
+      <span class="grid h-11 w-11 place-items-center rounded-full bg-lilas text-2xl shadow-fofo-suave">🧶</span>
+      <span class="hidden sm:block leading-tight">
+        <span class="block font-titulo text-xl font-extrabold text-lilas-escuro">{{ loja.nome }}</span>
+        <span class="block text-[11px] text-texto-suave">{{ loja.slogan }}</span>
+      </span>
+    </a>
+
+    <!-- Busca com autocomplete -->
+    <form action="{% url 'catalogo:lista' %}" method="get" class="relative hidden flex-1 md:block" data-busca>
+      <input type="search" name="q" value="{{ request.GET.q|default:'' }}" autocomplete="off"
+             placeholder="Buscar amigurumi, bolsa, tapete…"
+             class="w-full rounded-full border border-lavanda bg-white py-2.5 pl-11 pr-4 text-sm shadow-fofo-suave transition focus:border-lilas focus:outline-none focus:ring-4 focus:ring-lilas/25"
+             data-busca-input aria-label="Buscar peças">
+      <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-texto-suave">🔍</span>
+      <div data-busca-resultados
+           class="absolute left-0 right-0 top-full z-50 mt-2 hidden overflow-hidden rounded-fofo border border-lavanda bg-white shadow-fofo"></div>
+    </form>
+
+    <nav class="ml-auto flex items-center gap-1 sm:gap-2">
+      <a href="{% url 'catalogo:lista' %}" class="hidden rounded-full px-3 py-2 text-sm font-semibold text-texto transition hover:bg-card lg:block">Loja</a>
+
+      <div class="relative hidden lg:block" data-menu>
+        <button type="button" data-menu-botao class="rounded-full px-3 py-2 text-sm font-semibold text-texto transition hover:bg-card">
+          Categorias <span class="text-xs">▾</span>
+        </button>
+        <div data-menu-painel class="absolute right-0 z-50 mt-2 hidden w-60 rounded-fofo border border-lavanda bg-white p-2 shadow-fofo">
+          {% for categoria in categorias_menu %}
+            <a href="{{ categoria.get_absolute_url }}" class="flex items-center gap-2 rounded-2xl px-3 py-2 text-sm transition hover:bg-card">
+              <span>{{ categoria.emoji|default:"🧺" }}</span>{{ categoria.nome }}
+            </a>
+          {% empty %}
+            <p class="px-3 py-2 text-sm text-texto-suave">Em breve 💜</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <a href="{% url 'catalogo:sobre' %}" class="hidden rounded-full px-3 py-2 text-sm font-semibold text-texto transition hover:bg-card lg:block">Ateliê</a>
+      <a href="{% url 'catalogo:contato' %}" class="hidden rounded-full px-3 py-2 text-sm font-semibold text-texto transition hover:bg-card lg:block">Contato</a>
+
+      {% if user.is_authenticated %}
+        <div class="relative" data-menu>
+          <button type="button" data-menu-botao class="flex items-center gap-2 rounded-full bg-card px-3 py-2 text-sm font-semibold text-texto transition hover:bg-lavanda">
+            <span>💜</span><span class="hidden sm:block">{{ user.primeiro_nome }}</span>
+          </button>
+          <div data-menu-painel class="absolute right-0 z-50 mt-2 hidden w-56 rounded-fofo border border-lavanda bg-white p-2 shadow-fofo">
+            <a href="{% url 'contas:painel' %}" class="block rounded-2xl px-3 py-2 text-sm transition hover:bg-card">Minha conta</a>
+            <a href="{% url 'pedidos:meus_pedidos' %}" class="block rounded-2xl px-3 py-2 text-sm transition hover:bg-card">Meus pedidos</a>
+            <a href="{% url 'personalizacao:minhas' %}" class="block rounded-2xl px-3 py-2 text-sm transition hover:bg-card">Minhas personalizações</a>
+            <a href="{% url 'contas:favoritos' %}" class="block rounded-2xl px-3 py-2 text-sm transition hover:bg-card">Favoritos</a>
+            <a href="{% url 'contas:enderecos' %}" class="block rounded-2xl px-3 py-2 text-sm transition hover:bg-card">Endereços</a>
+            {% if user.is_staff %}
+              <a href="{% url 'admin:index' %}" class="block rounded-2xl px-3 py-2 text-sm transition hover:bg-card">Painel do ateliê</a>
+            {% endif %}
+            <form action="{% url 'contas:sair' %}" method="post" class="mt-1 border-t border-lavanda pt-1">
+              {% csrf_token %}
+              <button class="w-full rounded-2xl px-3 py-2 text-left text-sm text-texto-suave transition hover:bg-card">Sair</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'contas:entrar' %}" class="rounded-full px-3 py-2 text-sm font-semibold text-texto transition hover:bg-card">Entrar</a>
+        <a href="{% url 'contas:cadastro' %}" class="hidden rounded-full bg-lilas px-4 py-2 text-sm font-bold text-white shadow-fofo-suave transition hover:bg-lilas-escuro sm:block">Criar conta</a>
+      {% endif %}
+
+      <a href="{% url 'pedidos:carrinho' %}" class="relative rounded-full bg-lilas-escuro px-4 py-2 text-sm font-bold text-white shadow-fofo-suave transition hover:brightness-110" aria-label="Carrinho">
+        🛒
+        <span data-carrinho-badge
+              class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-rosa px-1 text-[11px] font-bold text-texto {% if not carrinho_quantidade %}hidden{% endif %}">{{ carrinho_quantidade }}</span>
+      </a>
+
+      <button type="button" data-menu-mobile-botao class="rounded-full bg-card px-3 py-2 lg:hidden" aria-label="Abrir menu">☰</button>
+    </nav>
+  </div>
+
+  <div data-menu-mobile class="hidden border-t border-lavanda bg-white px-4 py-3 lg:hidden">
+    <form action="{% url 'catalogo:lista' %}" method="get" class="mb-3">
+      <input type="search" name="q" placeholder="Buscar peças…" class="w-full rounded-full border border-lavanda px-4 py-2 text-sm focus:border-lilas focus:outline-none">
+    </form>
+    <div class="grid gap-1">
+      <a href="{% url 'catalogo:lista' %}" class="rounded-2xl px-3 py-2 text-sm hover:bg-card">Loja</a>
+      {% for categoria in categorias_menu %}
+        <a href="{{ categoria.get_absolute_url }}" class="rounded-2xl px-3 py-2 text-sm hover:bg-card">{{ categoria.emoji }} {{ categoria.nome }}</a>
+      {% endfor %}
+      <a href="{% url 'catalogo:sobre' %}" class="rounded-2xl px-3 py-2 text-sm hover:bg-card">Sobre o ateliê</a>
+      <a href="{% url 'catalogo:contato' %}" class="rounded-2xl px-3 py-2 text-sm hover:bg-card">Contato</a>
+    </div>
+  </div>
+</header>

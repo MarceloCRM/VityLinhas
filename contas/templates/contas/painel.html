@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load formatos %}
+
+{% block titulo %}Minha conta — {{ loja.nome }}{% endblock %}
+
+{% block conteudo %}
+<div class="mx-auto max-w-6xl px-4 py-10">
+  <h1 class="font-titulo text-3xl font-extrabold sm:text-4xl">Oi, {{ user.primeiro_nome }}! 💜</h1>
+  <p class="mt-2 text-texto-suave">Aqui ficam seus pedidos, suas combinações salvas e seus favoritos.</p>
+
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for atalho in "1234" %}
+      <a href="{% if forloop.counter == 1 %}{% url 'pedidos:meus_pedidos' %}{% elif forloop.counter == 2 %}{% url 'personalizacao:minhas' %}{% elif forloop.counter == 3 %}{% url 'contas:favoritos' %}{% else %}{% url 'contas:enderecos' %}{% endif %}"
+         class="rounded-fofo-lg border border-lavanda bg-white p-5 shadow-fofo-suave transition hover:-translate-y-1 hover:shadow-fofo">
+        <p class="text-3xl">{% if forloop.counter == 1 %}📦{% elif forloop.counter == 2 %}🎨{% elif forloop.counter == 3 %}💜{% else %}🏠{% endif %}</p>
+        <p class="mt-2 font-titulo text-lg font-bold">
+          {% if forloop.counter == 1 %}Meus pedidos{% elif forloop.counter == 2 %}Personalizações{% elif forloop.counter == 3 %}Favoritos{% else %}Endereços{% endif %}
+        </p>
+        <p class="text-xs text-texto-suave">
+          {% if forloop.counter == 1 %}{{ total_pedidos }} pedido{{ total_pedidos|pluralize }}
+          {% elif forloop.counter == 2 %}{{ personalizacoes|length }} salva{{ personalizacoes|length|pluralize }}
+          {% elif forloop.counter == 3 %}{{ favoritos|length }} peça{{ favoritos|length|pluralize }}
+          {% else %}gerenciar entregas{% endif %}
+        </p>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="mt-10 grid gap-8 lg:grid-cols-2">
+    <!-- Últimos pedidos -->
+    <section>
+      <div class="flex items-end justify-between">
+        <h2 class="font-titulo text-2xl font-extrabold">Últimos pedidos</h2>
+        <a href="{% url 'pedidos:meus_pedidos' %}" class="text-sm font-bold text-lilas-escuro hover:underline">ver todos →</a>
+      </div>
+
+      {% if pedidos %}
+        <div class="mt-4 space-y-3">
+          {% for pedido in pedidos %}
+            <a href="{% url 'pedidos:detalhe' pedido.numero %}"
+               class="flex items-center justify-between gap-3 rounded-fofo border border-lavanda bg-white p-4 shadow-fofo-suave transition hover:bg-card">
+              <span>
+                <span class="block font-bold">#{{ pedido.numero }}</span>
+                <span class="block text-xs text-texto-suave">{{ pedido.criado_em|date:"d/m/Y" }} · {{ pedido.get_status_display }}</span>
+              </span>
+              <span class="font-titulo text-lg font-extrabold text-lilas-escuro">{{ pedido.valor_total|moeda }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="mt-4 rounded-fofo border border-dashed border-lavanda bg-white p-6 text-sm text-texto-suave">
+          Você ainda não fez pedidos. <a href="{% url 'catalogo:lista' %}" class="font-bold text-lilas-escuro hover:underline">Bora escolher uma peça?</a>
+        </p>
+      {% endif %}
+    </section>
+
+    <!-- Personalizações -->
+    <section>
+      <div class="flex items-end justify-between">
+        <h2 class="font-titulo text-2xl font-extrabold">Suas combinações</h2>
+        <a href="{% url 'personalizacao:minhas' %}" class="text-sm font-bold text-lilas-escuro hover:underline">ver todas →</a>
+      </div>
+
+      {% if personalizacoes %}
+        <div class="mt-4 space-y-3">
+          {% for personalizacao in personalizacoes %}
+            <a href="{{ personalizacao.get_absolute_url }}"
+               class="block rounded-fofo border border-lavanda bg-white p-4 shadow-fofo-suave transition hover:bg-card">
+              <span class="block font-bold">{{ personalizacao.nome|default:personalizacao.produto.nome }}</span>
+              <span class="block text-xs text-texto-suave">{{ personalizacao.resumo_cores|truncatechars:70 }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="mt-4 rounded-fofo border border-dashed border-lavanda bg-white p-6 text-sm text-texto-suave">
+          Monte uma peça no visualizador 3D e salve para retomar depois 🎨
+        </p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="mt-10 flex flex-wrap gap-3">
+    <a href="{% url 'contas:perfil' %}" class="rounded-full border border-lavanda bg-white px-6 py-3 text-sm font-bold shadow-fofo-suave transition hover:bg-card">Editar meus dados</a>
+    <a href="{% url 'contas:senha_alterar' %}" class="rounded-full border border-lavanda bg-white px-6 py-3 text-sm font-bold shadow-fofo-suave transition hover:bg-card">Alterar senha</a>
+  </div>
+</div>
+{% endblock %}

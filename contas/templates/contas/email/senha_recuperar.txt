@@ -1,0 +1,13 @@
+Oi! 💜
+
+Alguém (esperamos que você) pediu para redefinir a senha da conta
+{{ user.get_username }} no ateliê {{ site_name }}.
+
+Para criar uma nova senha, é só abrir este link:
+
+{{ protocol }}://{{ domain }}{% url 'contas:password_reset_confirm' uidb64=uid token=token %}
+
+Se não foi você, pode ignorar esta mensagem — sua senha continua a mesma.
+
+Com carinho,
+Ateliê Vity Linhas 🧶

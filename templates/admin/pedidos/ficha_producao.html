@@ -1,0 +1,135 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}Ficha de produção — {{ pedido.numero }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .ficha { max-width: 820px; margin: 20px auto; font-family: system-ui, sans-serif; color: #4A3B5C; }
+  .ficha h1 { font-size: 26px; margin: 0 0 4px; }
+  .ficha .cabecalho { display: flex; justify-content: space-between; align-items: flex-start;
+                      border-bottom: 3px solid #C9A7EB; padding-bottom: 14px; margin-bottom: 20px; }
+  .ficha .cartao { border: 2px solid #E6D9F5; border-radius: 16px; padding: 18px; margin-bottom: 18px;
+                   background: #FBF8FE; page-break-inside: avoid; }
+  .ficha .cartao h2 { margin: 0 0 10px; font-size: 19px; }
+  .ficha table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .ficha td, .ficha th { padding: 7px 9px; border-bottom: 1px solid #E6D9F5; text-align: left; font-size: 14px; }
+  .ficha th { background: #F1E9FB; }
+  .bolinha { display: inline-block; width: 22px; height: 22px; border-radius: 50%;
+             border: 2px solid #fff; box-shadow: 0 0 0 1px #ccc; vertical-align: middle; margin-right: 6px; }
+  .etiqueta { display: inline-block; background: #9B6FD1; color: #fff; padding: 3px 12px;
+              border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .obs { background: #F7C9DE; border-radius: 12px; padding: 10px 14px; margin-top: 10px; font-size: 14px; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 6px 0; border-bottom: 1px dashed #E6D9F5; font-size: 14px; }
+  .checklist li::before { content: "☐  "; font-size: 16px; }
+  @media print {
+    #header, #nav-sidebar, .breadcrumbs, #footer, .nao-imprimir, #user-tools { display: none !important; }
+    .ficha { margin: 0; max-width: none; }
+    body { background: #fff; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ficha">
+
+  <p class="nao-imprimir" style="margin-bottom:14px">
+    <button onclick="window.print()"
+            style="background:#9B6FD1;color:#fff;border:0;border-radius:999px;padding:9px 22px;cursor:pointer;font-weight:700">
+      🖨️ Imprimir ficha
+    </button>
+    <a href="{% url 'admin:pedidos_pedido_change' pedido.pk %}"
+       style="margin-left:10px;color:#9B6FD1">← voltar ao pedido</a>
+  </p>
+
+  <div class="cabecalho">
+    <div>
+      <h1>🧶 Ficha de produção</h1>
+      <p style="margin:0;font-size:15px">
+        Pedido <b>#{{ pedido.numero }}</b> ·
+        {{ pedido.criado_em|date:"d/m/Y H:i" }}
+      </p>
+    </div>
+    <div style="text-align:right">
+      <span class="etiqueta">{{ pedido.get_status_display }}</span>
+      <p style="margin:8px 0 0;font-size:13px">
+        Prazo: <b>{{ pedido.prazo_producao_dias }} dias</b><br>
+        Entregar até <b>{{ pedido.previsao_entrega|date:"d/m/Y" }}</b>
+      </p>
+    </div>
+  </div>
+
+  <div class="cartao">
+    <h2>Cliente e entrega</h2>
+    <p style="margin:0;font-size:14px">
+      <b>{{ pedido.usuario.get_full_name|default:pedido.usuario.username }}</b>
+      · {{ pedido.usuario.email }}
+      {% if pedido.usuario.telefone %} · {{ pedido.usuario.telefone }}{% endif %}
+    </p>
+    <p style="margin:8px 0 0;font-size:14px">
+      📦 {{ pedido.destinatario }}<br>{{ pedido.endereco_texto }}
+    </p>
+    {% if pedido.observacoes %}
+      <div class="obs">💬 <b>Recado do cliente:</b> {{ pedido.observacoes }}</div>
+    {% endif %}
+  </div>
+
+  {% for item in pedido.itens.all %}
+    <div class="cartao">
+      <h2>{{ forloop.counter }}. {{ item.quantidade }}× {{ item.produto_nome }}</h2>
+
+      {% if item.configuracao_json.tamanho %}
+        <p style="margin:0 0 6px;font-size:14px">
+          Tamanho: <b>{{ item.configuracao_json.tamanho }}</b>
+          {% if item.configuracao_json.tamanho_descricao %}({{ item.configuracao_json.tamanho_descricao }}){% endif %}
+        </p>
+      {% endif %}
+
+      <table>
+        <thead>
+          <tr><th>Parte</th><th>Fio / cor</th><th>Textura</th><th>Hex</th></tr>
+        </thead>
+        <tbody>
+          {% for parte in item.configuracao_json.partes %}
+            <tr>
+              <td><b>{{ parte.parte }}</b><br><span style="font-size:11px;color:#8A7A99">mesh: {{ parte.mesh }}</span></td>
+              {% if parte.incluido %}
+                <td><span class="bolinha" style="background: {{ parte.hex }}"></span>{{ parte.cor }}</td>
+                <td>{{ parte.textura }}</td>
+                <td style="font-family:monospace">{{ parte.hex }}</td>
+              {% else %}
+                <td colspan="3"><i>não incluir esta parte</i></td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if item.configuracao_json.observacao %}
+        <div class="obs">✍️ <b>Bordar:</b> {{ item.configuracao_json.observacao }}</div>
+      {% endif %}
+
+      <p style="margin:12px 0 0;font-size:13px;color:#8A7A99">
+        Prazo desta peça: {{ item.prazo_producao_dias }} dias · Valor unitário: R$ {{ item.preco_unitario }}
+      </p>
+    </div>
+  {% endfor %}
+
+  <div class="cartao">
+    <h2>Checklist da produção</h2>
+    <ul class="checklist">
+      <li>Separar os novelos nas cores indicadas acima</li>
+      <li>Conferir o tamanho de cada peça</li>
+      <li>Fazer o bordado/observação (se houver)</li>
+      <li>Acabamento: revisar pontas, costuras e enchimento</li>
+      <li>Embalar com o cartãozinho do ateliê</li>
+      <li>Gerar a etiqueta de envio e atualizar o status para “Enviado”</li>
+    </ul>
+  </div>
+
+  <p style="text-align:center;font-size:12px;color:#8A7A99;margin-top:24px">
+    Ateliê Vity Linhas · ficha gerada em {% now "d/m/Y H:i" %}
+  </p>
+</div>
+{% endblock %}

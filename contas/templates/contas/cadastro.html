@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block titulo %}Criar conta — {{ loja.nome }}{% endblock %}
+
+{% block conteudo %}
+<div class="mx-auto flex max-w-xl flex-col px-4 py-14">
+  <div class="text-center">
+    <p class="animate-flutuar text-5xl">💜</p>
+    <h1 class="mt-4 font-titulo text-3xl font-extrabold">Vamos criar sua conta?</h1>
+    <p class="mt-2 text-texto-suave">Assim você salva suas personalizações e acompanha a produção.</p>
+  </div>
+
+  <form method="post" class="mt-8 rounded-fofo-lg border border-lavanda bg-white p-7 shadow-fofo">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="mb-4 rounded-fofo border border-alerta bg-alerta/40 px-4 py-3 text-sm">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% for campo in form %}
+        <div class="{% if campo.name in 'username,email,password1,password2,aceita_novidades' %}sm:col-span-2{% endif %}">
+          {% if campo.field.widget.input_type == 'checkbox' %}
+            <label class="flex cursor-pointer items-start gap-2 text-sm">
+              {{ campo }} <span>{{ campo.label }}</span>
+            </label>
+          {% else %}
+            <label for="{{ campo.id_for_label }}" class="mb-1 block text-sm font-semibold">{{ campo.label }}</label>
+            {{ campo }}
+          {% endif %}
+          {% if campo.help_text %}<p class="helptext">{{ campo.help_text|safe }}</p>{% endif %}
+          {% if campo.errors %}<p class="mt-1 text-xs text-red-600">{{ campo.errors.0 }}</p>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <button class="mt-6 w-full rounded-full bg-lilas-escuro px-6 py-3.5 font-bold text-white shadow-fofo transition hover:brightness-110 active:scale-95">
+      Criar minha conta 🧶
+    </button>
+
+    <p class="mt-5 text-center text-sm text-texto-suave">
+      Já tem conta? <a href="{% url 'contas:entrar' %}" class="font-bold text-lilas-escuro hover:underline">Entrar</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

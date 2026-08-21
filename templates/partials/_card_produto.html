@@ -1,0 +1,56 @@
+{% load formatos %}
+<article class="group flex flex-col overflow-hidden rounded-fofo-lg border border-lavanda bg-white shadow-fofo-suave transition hover:-translate-y-1 hover:shadow-fofo">
+  <a href="{{ produto.get_absolute_url }}" class="relative block aspect-square overflow-hidden bg-card">
+    {% if produto.imagem_principal %}
+      <img src="{{ produto.imagem_principal.url }}" alt="{{ produto.nome }}" loading="lazy"
+           class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+    {% else %}
+      <span class="grid h-full w-full place-items-center text-6xl">🧶</span>
+    {% endif %}
+
+    <div class="absolute left-3 top-3 flex flex-col gap-1">
+      {% if produto.em_promocao %}
+        <span class="rounded-full bg-rosa px-2.5 py-1 text-[11px] font-bold text-texto shadow-fofo-suave">-{{ produto.desconto_percentual }}%</span>
+      {% endif %}
+      {% if produto.tem_3d %}
+        <span class="rounded-full bg-lilas px-2.5 py-1 text-[11px] font-bold text-white shadow-fofo-suave">3D ✨</span>
+      {% endif %}
+      {% if produto.pronta_entrega %}
+        <span class="rounded-full bg-menta px-2.5 py-1 text-[11px] font-bold text-texto shadow-fofo-suave">pronta entrega</span>
+      {% endif %}
+    </div>
+  </a>
+
+  <div class="flex flex-1 flex-col p-4">
+    <p class="text-[11px] uppercase tracking-wide text-texto-suave">{{ produto.categoria.nome }}</p>
+    <h3 class="mt-1 font-titulo text-lg font-bold leading-tight">
+      <a href="{{ produto.get_absolute_url }}" class="transition hover:text-lilas-escuro">{{ produto.nome }}</a>
+    </h3>
+
+    {% if produto.descricao_curta %}
+      <p class="mt-1 line-clamp-2 text-sm text-texto-suave">{{ produto.descricao_curta }}</p>
+    {% endif %}
+
+    {% if produto.total_avaliacoes %}
+      <p class="mt-2 text-xs text-texto-suave">{{ produto.nota_media|estrelas }} <span>({{ produto.total_avaliacoes }})</span></p>
+    {% endif %}
+
+    <div class="mt-auto pt-4">
+      <div class="flex items-end justify-between gap-2">
+        <div>
+          {% if produto.em_promocao %}
+            <p class="text-xs text-texto-suave line-through">{{ produto.preco_base|moeda }}</p>
+          {% endif %}
+          <p class="font-titulo text-xl font-extrabold text-lilas-escuro">{{ produto.preco_vigente|moeda }}</p>
+        </div>
+        <p class="text-right text-[11px] leading-tight text-texto-suave">
+          {% if produto.pronta_entrega %}envio imediato{% else %}~{{ produto.prazo_base_dias }} dias{% endif %}
+        </p>
+      </div>
+      <a href="{{ produto.get_absolute_url }}"
+         class="mt-3 block rounded-full bg-lilas px-4 py-2.5 text-center text-sm font-bold text-white shadow-fofo-suave transition hover:bg-lilas-escuro active:scale-95">
+        {% if produto.tem_3d %}Personalizar em 3D{% else %}Ver peça{% endif %}
+      </a>
+    </div>
+  </div>
+</article>

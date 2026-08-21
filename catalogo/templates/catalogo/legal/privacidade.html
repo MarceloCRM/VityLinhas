@@ -1,0 +1,42 @@
+{% extends "catalogo/legal/_base_legal.html" %}
+
+{% block texto_legal %}
+<h2>Quais dados coletamos</h2>
+<ul>
+  <li><b>Cadastro:</b> nome, e-mail, telefone e senha (guardada criptografada).</li>
+  <li><b>Entrega:</b> endereço completo, usado só para enviar seus pedidos.</li>
+  <li><b>Pedidos:</b> as peças compradas e a personalização escolhida.</li>
+  <li><b>Navegação:</b> cookies de sessão para manter seu carrinho e seu login.</li>
+</ul>
+
+<h2>Para que usamos</h2>
+<p>
+  Usamos seus dados para produzir e entregar seu pedido, avisar sobre o andamento
+  da produção, dar suporte e — se você autorizar — mandar novidades do ateliê.
+  Nunca vendemos nem cedemos seus dados para terceiros.
+</p>
+
+<h2>Com quem compartilhamos</h2>
+<p>
+  Somente com quem é indispensável para a compra acontecer: a transportadora
+  (endereço de entrega) e o meio de pagamento (dados da transação). Cada um recebe
+  apenas o mínimo necessário.
+</p>
+
+<h2>Seus direitos (LGPD)</h2>
+<ul>
+  <li>Acessar e corrigir seus dados a qualquer momento, na sua conta.</li>
+  <li>Pedir a exclusão da conta e dos dados que não precisamos guardar por lei.</li>
+  <li>Revogar a autorização para receber novidades, com um clique.</li>
+  <li>Saber com quem compartilhamos seus dados.</li>
+</ul>
+
+<h2>Segurança</h2>
+<p>
+  O site usa conexão criptografada (HTTPS), senhas são armazenadas com hash e o
+  acesso ao painel administrativo é restrito à equipe do ateliê.
+</p>
+
+<h2>Contato do encarregado</h2>
+<p>Dúvidas sobre seus dados? Escreva para <a href="mailto:{{ loja.email }}">{{ loja.email }}</a>.</p>
+{% endblock %}

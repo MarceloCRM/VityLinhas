@@ -1,0 +1,76 @@
+{% load static %}<!doctype html>
+<html lang="pt-br" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ loja.nome }} — {{ loja.slogan }}{% endblock %}</title>
+  <meta name="description" content="{% block descricao %}Peças de crochê feitas à mão e personalizadas por você: escolha as cores de cada parte e veja a sua peça em 3D antes de comprar.{% endblock %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧶</text></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lilas: '#C9A7EB',
+            'lilas-escuro': '#9B6FD1',
+            lavanda: '#E6D9F5',
+            creme: '#FBF8FE',
+            'card': '#F1E9FB',
+            rosa: '#F7C9DE',
+            menta: '#C8F0DE',
+            texto: '#4A3B5C',
+            'texto-suave': '#8A7A99',
+            sucesso: '#B8E6C9',
+            alerta: '#F5B8C4',
+          },
+          fontFamily: {
+            titulo: ['"Baloo 2"', 'Quicksand', 'system-ui', 'sans-serif'],
+            corpo: ['Nunito', 'system-ui', 'sans-serif'],
+          },
+          borderRadius: { fofo: '1.5rem', 'fofo-lg': '2rem' },
+          boxShadow: {
+            fofo: '0 18px 40px -18px rgba(155, 111, 209, 0.45)',
+            'fofo-suave': '0 8px 22px -12px rgba(155, 111, 209, 0.35)',
+          },
+          keyframes: {
+            flutuar: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+            pop: { '0%': { transform: 'scale(.85)', opacity: 0 }, '70%': { transform: 'scale(1.06)' }, '100%': { transform: 'scale(1)', opacity: 1 } },
+            subir: { '0%': { transform: 'translateY(12px)', opacity: 0 }, '100%': { transform: 'translateY(0)', opacity: 1 } },
+          },
+          animation: {
+            flutuar: 'flutuar 4s ease-in-out infinite',
+            pop: 'pop .35s ease-out',
+            subir: 'subir .5s ease-out both',
+          },
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+  {% block head_extra %}{% endblock %}
+</head>
+
+<body class="bg-creme font-corpo text-texto antialiased min-h-screen flex flex-col">
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-full focus:bg-lilas-escuro focus:px-5 focus:py-2 focus:text-white">Pular para o conteúdo</a>
+
+  {% include "partials/_header.html" %}
+
+  <main id="conteudo" class="flex-1">
+    {% include "partials/_mensagens.html" %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+
+  <div id="brindes-confete" class="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true"></div>
+
+  <script src="{% static 'js/site.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

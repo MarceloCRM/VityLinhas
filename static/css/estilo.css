@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Vity Linhas — ajustes finos que complementam o Tailwind.
+   Paleta e tokens ficam na config do Tailwind, dentro de base.html.
+   ========================================================================== */
+
+:root {
+  --lilas: #c9a7eb;
+  --lilas-escuro: #9b6fd1;
+  --lavanda: #e6d9f5;
+  --creme: #fbf8fe;
+  --card: #f1e9fb;
+  --rosa: #f7c9de;
+  --texto: #4a3b5c;
+  --texto-suave: #8a7a99;
+}
+
+/* Fundo com texturinha de crochê, bem discreta. */
+body {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(230, 217, 245, 0.55) 0, transparent 42%),
+    radial-gradient(circle at 88% 6%, rgba(247, 201, 222, 0.35) 0, transparent 38%);
+  background-attachment: fixed;
+}
+
+/* Barra de rolagem no tom do ateliê. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--lilas) transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--lilas);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+/* Visualizador 3D ---------------------------------------------------------- */
+.viewer3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none; /* deixa a pinça/arraste para o OrbitControls */
+}
+.viewer3d-canvas:active { cursor: grabbing; }
+
+/* Confete de coraçõezinhos ------------------------------------------------- */
+.confete {
+  position: absolute;
+  top: -40px;
+  animation-name: cair;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes cair {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+}
+
+/* Texto longo de produto/páginas institucionais ---------------------------- */
+.prose-croche p { margin-bottom: 0.9rem; line-height: 1.75; }
+.prose-croche h2 {
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--texto);
+  margin: 1.8rem 0 0.6rem;
+}
+.prose-croche h3 { font-weight: 700; margin: 1.2rem 0 0.4rem; }
+.prose-croche ul { list-style: "🧶  "; padding-left: 1.6rem; margin-bottom: 1rem; }
+.prose-croche ul li { margin-bottom: 0.4rem; padding-left: 0.2rem; }
+.prose-croche a { color: var(--lilas-escuro); text-decoration: underline; }
+
+/* Cortes de texto ---------------------------------------------------------- */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Formulários do Django que caem no template sem classes ------------------- */
+.errorlist {
+  list-style: none;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  color: #b03a5b;
+  font-size: 0.8rem;
+}
+.helptext { display: block; margin-top: 0.3rem; font-size: 0.75rem; color: var(--texto-suave); }
+
+/* Acessibilidade ----------------------------------------------------------- */
+:focus-visible {
+  outline: 3px solid var(--lilas-escuro);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Impressão — usada na ficha de produção do admin -------------------------- */
+@media print {
+  header, footer, .nao-imprimir { display: none !important; }
+  body { background: #fff; }
+}
